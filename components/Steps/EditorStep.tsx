@@ -20,6 +20,8 @@ import {
   Redo2,
   X,
   Heart,
+  Instagram,
+  Mail,
 } from "lucide-react";
 import { LayoutMode, FramePreset, CuteFilter, FontFamily, FilterState, PlacedSticker, PhotoShape, FramePattern, ExportBackdrop, BackdropRatio, BACKDROP_OPTIONS } from "@/lib/canvasUtils";
 import ColorPicker from "../UI/ColorPicker";
@@ -537,8 +539,8 @@ export default function EditorStep({
               })()}
               <span
                 className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${isLivePhotoOn
-                    ? "bg-[#E84D91] text-white border-[#E84D91]"
-                    : "bg-white text-[#8B7180] border-[#E9B8CA]"
+                  ? "bg-[#E84D91] text-white border-[#E84D91]"
+                  : "bg-white text-[#8B7180] border-[#E9B8CA]"
                   }`}
               >
                 LIVE {isLivePhotoOn ? "ON" : "OFF"}
@@ -551,16 +553,16 @@ export default function EditorStep({
             const activeBackdrop =
               exportBackdrop === "custom" && customBackdropUrl
                 ? {
-                    id: "custom" as ExportBackdrop,
-                    label: "BG Custom",
-                    stageStyle: {
-                      backgroundImage: `url('${customBackdropUrl}')`,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                      backgroundRepeat: "no-repeat",
-                    } as React.CSSProperties,
-                    isDark: false,
-                  }
+                  id: "custom" as ExportBackdrop,
+                  label: "BG Custom",
+                  stageStyle: {
+                    backgroundImage: `url('${customBackdropUrl}')`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    backgroundRepeat: "no-repeat",
+                  } as React.CSSProperties,
+                  isDark: false,
+                }
                 : BACKDROP_OPTIONS.find((b) => b.id === exportBackdrop) || BACKDROP_OPTIONS[1];
             return (
               <div className="w-full max-w-sm sm:max-w-md mx-auto flex flex-col items-center gap-2.5">
@@ -657,22 +659,20 @@ export default function EditorStep({
                           <button
                             type="button"
                             onClick={() => setBackdropRatio("feed")}
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-heading font-bold transition cursor-pointer ${
-                              backdropRatio === "feed"
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-heading font-bold transition cursor-pointer ${backdropRatio === "feed"
                                 ? "bg-[#E84D91] text-white"
                                 : "text-[#8B7180] hover:text-[#392633]"
-                            }`}
+                              }`}
                           >
                             4:5 Feed
                           </button>
                           <button
                             type="button"
                             onClick={() => setBackdropRatio("story")}
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-heading font-bold transition cursor-pointer ${
-                              backdropRatio === "story"
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-heading font-bold transition cursor-pointer ${backdropRatio === "story"
                                 ? "bg-[#E84D91] text-white"
                                 : "text-[#8B7180] hover:text-[#392633]"
-                            }`}
+                              }`}
                           >
                             9:16 Story
                           </button>
@@ -683,45 +683,17 @@ export default function EditorStep({
                     </div>
 
                     <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                      {/* Custom User Backdrop Upload Button */}
-                      {onUploadCustomBackdrop && (
-                        <>
-                          <input
-                            ref={customBackdropInputRef}
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => {
-                              if (e.target.files && e.target.files[0]) {
-                                onUploadCustomBackdrop(e.target.files[0]);
-                              }
-                            }}
-                            className="hidden"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => customBackdropInputRef.current?.click()}
-                            className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] font-heading font-bold transition cursor-pointer ${
-                              exportBackdrop === "custom"
-                                ? "bg-[#E84D91] text-white border-[#E84D91] shadow-xs"
-                                : "bg-[#FFF0F4] text-[#E84D91] border-[#F48FB1] hover:bg-[#F8D8E3]"
-                            }`}
-                            title="Upload foto/wallpaper sendiri dari galeri"
-                          >
-                            <Upload className="w-3 h-3 shrink-0" />
-                            <span>{customBackdropUrl ? "Ganti BG" : "+ Upload BG"}</span>
-                          </button>
-                          {customBackdropUrl && exportBackdrop === "custom" && onClearCustomBackdrop && (
-                            <button
-                              type="button"
-                              onClick={onClearCustomBackdrop}
-                              className="shrink-0 p-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition cursor-pointer"
-                              title="Hapus BG Custom"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          )}
-                        </>
-                      )}
+                      {/* Request Custom Backdrop to Admin */}
+                      <a
+                        href="https://ig.me/m/riellybooth"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] font-heading font-bold transition cursor-pointer bg-[#FFF0F4] text-[#E84D91] border-[#F48FB1] hover:bg-[#F8D8E3]"
+                        title="Kirim bahan background ke admin @riellybooth biar kami tambahkan HD"
+                      >
+                        <Instagram className="w-3 h-3 shrink-0" />
+                        <span>+ Request BG</span>
+                      </a>
 
                       {BACKDROP_OPTIONS.map((bg) => {
                         const isSelected = exportBackdrop === bg.id;
@@ -730,11 +702,10 @@ export default function EditorStep({
                             key={bg.id}
                             type="button"
                             onClick={() => setExportBackdrop(bg.id)}
-                            className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] font-heading font-bold transition cursor-pointer ${
-                              isSelected
+                            className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] font-heading font-bold transition cursor-pointer ${isSelected
                                 ? "bg-[#E84D91] text-white border-[#E84D91] shadow-xs"
                                 : "bg-white text-[#392633] border-[#E9B8CA] hover:bg-[#FFF0F4]"
-                            }`}
+                              }`}
                           >
                             <span
                               className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
@@ -879,46 +850,39 @@ export default function EditorStep({
           {/* TAB 2: FRAME PRESETS & PALETTE */}
           {activeTab === "frame" && (
             <div className="space-y-4 animate-in fade-in duration-200">
-              {/* Quick Shortcut: Upload Custom PNG Frame (Auto-Cutout) right inside Frame tab */}
-              {onUploadCustomFrameOverlay && (
-                <div className="bg-gradient-to-r from-[#FFF0F4] to-[#FFF9F0] border border-[#E9B8CA] p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2">
-                  <div className="space-y-0.5 min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#E84D91] shrink-0" />
-                      <span className="text-xs font-heading font-bold text-[#392633]">
-                        Bingkai PNG Sendiri (Auto-Cutout)
-                      </span>
-                      {customFrameOverlayUrl && (
-                        <span className="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded-full">
-                          Aktif
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[10px] text-[#8B7180] font-sans">
-                      Upload PNG transparan dari Canva/Pinterest — lubang foto &amp; rasio terdeteksi otomatis.
-                    </p>
+              {/* Request Custom Frame / Background to RiellyBooth Admin */}
+              <div className="bg-gradient-to-r from-[#FFF0F4] to-[#FFF9F0] border border-[#E9B8CA] p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2.5">
+                <div className="space-y-0.5 min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#E84D91] shrink-0" />
+                    <span className="text-xs font-heading font-bold text-[#392633]">
+                      Request Bingkai / Background Custom
+                    </span>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => frameOverlayInputRef.current?.click()}
-                      className="px-3 py-1.5 bg-[#E84D91] hover:bg-[#D93D82] text-white font-heading font-bold text-[11px] rounded-xl transition flex items-center gap-1 cursor-pointer"
-                    >
-                      <Upload className="w-3 h-3" />
-                      <span>{customFrameOverlayUrl ? "Ganti PNG" : "Upload PNG"}</span>
-                    </button>
-                    {customFrameOverlayUrl && onClearCustomFrameOverlay && (
-                      <button
-                        type="button"
-                        onClick={onClearCustomFrameOverlay}
-                        className="px-2.5 py-1.5 bg-white hover:bg-rose-50 text-rose-600 font-heading font-bold text-[11px] rounded-xl border border-rose-200 transition cursor-pointer"
-                      >
-                        Hapus
-                      </button>
-                    )}
-                  </div>
+                  <p className="text-[10px] text-[#8B7180] font-sans leading-relaxed">
+                    Punya desain frame event (ultah, wisuda, komunitas, couple) atau motif background? Kirim bahannya ke admin biar kami pasangin rapi &amp; HD di RiellyBooth!
+                  </p>
                 </div>
-              )}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <a
+                    href="https://ig.me/m/riellybooth"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 bg-[#E84D91] hover:bg-[#D93D82] text-white font-heading font-bold text-[11px] rounded-xl transition flex items-center gap-1 cursor-pointer"
+                  >
+                    <Instagram className="w-3 h-3" />
+                    <span>DM @riellybooth</span>
+                  </a>
+                  <a
+                    href="mailto:riellybooth@gmail.com?subject=Request%20Bingkai%20%2F%20Background%20RiellyBooth"
+                    className="px-2.5 py-1.5 bg-white hover:bg-[#FFF0F4] text-[#392633] font-heading font-bold text-[11px] rounded-xl border border-[#E9B8CA] transition flex items-center gap-1 cursor-pointer"
+                    title="Kirim bahan via Email"
+                  >
+                    <Mail className="w-3 h-3 text-[#E84D91]" />
+                    <span>Email</span>
+                  </a>
+                </div>
+              </div>
 
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
@@ -1278,44 +1242,6 @@ export default function EditorStep({
                   </div>
                 </div>
               )}
-
-              {/* UPLOAD CUSTOM FULL-FRAME PNG OVERLAY */}
-              <div className="space-y-2 bg-gradient-to-r from-[#FFF0F4] to-[#FFF9F0] border-2 border-[#E9B8CA] p-3.5 rounded-2xl">
-                <div className="flex justify-between items-center">
-                  <label className="text-xs font-heading font-bold text-[#392633] flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-[#E84D91]" /> Bingkai Custom Sendiri (PNG Transparan):
-                  </label>
-                  {customFrameOverlayUrl && (
-                    <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300">
-                      Aktif ✨
-                    </span>
-                  )}
-                </div>
-                <p className="text-[11px] text-[#8B7180] font-sans font-medium">
-                  Upload PNG transparan desain sendiri (Canva/Photoshop/Pinterest). Sistem otomatis mendeteksi lubang foto &amp; menyesuaikan rasio asli PNG (anti gepeng!).
-                </p>
-
-                <div className="flex items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => frameOverlayInputRef.current?.click()}
-                    className="flex-1 py-2 px-3 bg-[#E84D91] hover:bg-[#F48FB1] text-white font-heading font-bold text-xs rounded-xl border border-[#E84D91] transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{customFrameOverlayUrl ? "Ganti Bingkai PNG" : "Upload Bingkai Sendiri (PNG)"}</span>
-                  </button>
-
-                  {customFrameOverlayUrl && (
-                    <button
-                      type="button"
-                      onClick={onClearCustomFrameOverlay}
-                      className="py-2 px-3 bg-white hover:bg-rose-50 text-rose-700 font-heading font-bold text-xs rounded-xl border border-rose-300 transition cursor-pointer"
-                    >
-                      Hapus
-                    </button>
-                  )}
-                </div>
-              </div>
 
               {/* UPLOAD CUSTOM BRAND LOGO */}
               <div className="space-y-2 bg-[#FFF0F4] border-2 border-[#E9B8CA] p-3.5 rounded-2xl">
