@@ -3965,7 +3965,14 @@ export const drawPhotoStrip = (
       ctx.fillStyle = frameColor || "#ffffff";
       ctx.fillRect(0, 0, outW, outH);
 
-      const filterString = `brightness(${filter.brightness}%) contrast(${filter.contrast}%) saturate(${filter.saturation}%) grayscale(${filter.grayscale}%)`;
+      const isNeutralFilter =
+        filter.brightness === 100 &&
+        filter.contrast === 100 &&
+        filter.saturation === 100 &&
+        filter.grayscale === 0;
+      const filterString = isNeutralFilter
+        ? "none"
+        : `brightness(${filter.brightness}%) contrast(${filter.contrast}%) saturate(${filter.saturation}%) grayscale(${filter.grayscale}%)`;
       const filterIntensity = filter.filterIntensity ?? 100;
 
       // Let the uploaded PNG's own organic shapes (blobs, circles, torn edges) do the masking
@@ -4117,7 +4124,14 @@ export const drawPhotoStrip = (
   ctx.imageSmoothingQuality = "high";
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  const filterString = `brightness(${filter.brightness}%) contrast(${filter.contrast}%) saturate(${filter.saturation}%) grayscale(${filter.grayscale}%)`;
+  const isNeutralFilter =
+    filter.brightness === 100 &&
+    filter.contrast === 100 &&
+    filter.saturation === 100 &&
+    filter.grayscale === 0;
+  const filterString = isNeutralFilter
+    ? "none"
+    : `brightness(${filter.brightness}%) contrast(${filter.contrast}%) saturate(${filter.saturation}%) grayscale(${filter.grayscale}%)`;
   const padding = preset === "film" || preset === "receipt" || preset === "struk_jaksel" || preset === "polaroid_vintage" ? 60 : 36;
   const isEditorialArchive = isDailyRielly;
   const bottomFooterHeight = isNewspaper || isPhotomaticsNews || isEditorialArchive || preset === "halloween_spooky" ? 0 : preset === "concert_ticket" || preset === "pestapora_pass" ? 240 : 220;

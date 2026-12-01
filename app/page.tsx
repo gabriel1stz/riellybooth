@@ -58,9 +58,9 @@ export default function RiellyBooth() {
   const [shots, setShots] = useState<Shot[]>([]);
   const [retakeIndex, setRetakeIndex] = useState<number | null>(null);
 
-  // FX & Audio State
+  // FX & Audio State (Flash OFF by default so laptop webcams don't drop auto-exposure in normal lighting)
   const [flashFx, setFlashFx] = useState(false);
-  const [isFlashOn, setIsFlashOn] = useState(true);
+  const [isFlashOn, setIsFlashOn] = useState(false);
   const [isAudioOn, setIsAudioOn] = useState(true);
 
   // Modals State

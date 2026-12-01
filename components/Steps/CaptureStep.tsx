@@ -103,9 +103,9 @@ export default function CaptureStep({
   // Shutter & Timer Trigger Mode: "timer_3" default (zero ML lag on camera open)
   const [triggerMode, setTriggerMode] = useState<"gesture" | "timer_3" | "timer_5" | "instant">("timer_3");
 
-  // Camera Tuning Sliders State (Kecerahan & Beauty Glow)
-  const [cameraBrightness, setCameraBrightness] = useState(105);
-  const [cameraContrast, setCameraContrast] = useState(105);
+  // Camera Tuning Sliders State (Neutral 100% default so static snapshot matches Live Video identically)
+  const [cameraBrightness, setCameraBrightness] = useState(100);
+  const [cameraContrast, setCameraContrast] = useState(100);
   const [beautyGlow, setBeautyGlow] = useState(0);
   const [showTuning, setShowTuning] = useState(false);
 

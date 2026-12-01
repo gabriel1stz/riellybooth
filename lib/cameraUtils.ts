@@ -72,24 +72,21 @@ export const captureCanvasSnapshot = (
   filters?: { brightness?: number; contrast?: number; beautyGlow?: number; cssFilter?: string },
   remoteVideoEl?: HTMLVideoElement | null
 ): string => {
-  const canvas = document.createElement("canvas");
   const width = videoEl.videoWidth || 1280;
   const height = videoEl.videoHeight || 720;
 
-  canvas.width = width;
-  canvas.height = height;
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return "";
-
-  if (filters) {
-    const b = filters.brightness ?? 100;
-    const c = filters.contrast ?? 100;
-    const extra = filters.cssFilter ? ` ${filters.cssFilter}` : "";
-    ctx.filter = `brightness(${b}%) contrast(${c}%)${extra}`;
-  }
+  // STEP 1: Always capture raw HTMLVideoElement with ctx.filter = "none" into an sRGB canvas first!
+  // This prevents the well-known macOS Chrome/Safari Skia bug where applying ctx.filter directly
+  // on drawImage(HTMLVideoElement) double-gamma-encodes YUV frames and crushes faces to pitch black.
+  const rawCanvas = document.createElement("canvas");
+  rawCanvas.width = width;
+  rawCanvas.height = height;
+  const rawCtx = rawCanvas.getContext("2d");
+  if (!rawCtx) return "";
+  rawCtx.filter = "none";
 
   const drawCoverVideo = (
+    targetCtx: CanvasRenderingContext2D,
     vid: HTMLVideoElement,
     dx: number,
     dy: number,
@@ -109,54 +106,80 @@ export const captureCanvasSnapshot = (
       sh = svw / dstRatio;
       sy = (svh - sh) / 2;
     }
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(dx, dy, dw, dh);
-    ctx.clip();
+    targetCtx.save();
+    targetCtx.beginPath();
+    targetCtx.rect(dx, dy, dw, dh);
+    targetCtx.clip();
     if (flipX) {
-      ctx.translate(dx + dw, dy);
-      ctx.scale(-1, 1);
-      ctx.drawImage(vid, sx, sy, sw, sh, 0, 0, dw, dh);
+      targetCtx.translate(dx + dw, dy);
+      targetCtx.scale(-1, 1);
+      targetCtx.drawImage(vid, sx, sy, sw, sh, 0, 0, dw, dh);
     } else {
-      ctx.drawImage(vid, sx, sy, sw, sh, dx, dy, dw, dh);
+      targetCtx.drawImage(vid, sx, sy, sw, sh, dx, dy, dw, dh);
     }
-    ctx.restore();
+    targetCtx.restore();
   };
 
   if (remoteVideoEl && remoteVideoEl.readyState >= 2) {
     // LDR SPLIT-SCREEN COMPOSITE: Left Half = Local, Right Half = Remote (aspect-preserved cover crop)
     const halfW = width / 2;
-    drawCoverVideo(videoEl, 0, 0, halfW, height, mirror);
-    drawCoverVideo(remoteVideoEl, halfW, 0, halfW, height, false);
+    drawCoverVideo(rawCtx, videoEl, 0, 0, halfW, height, mirror);
+    drawCoverVideo(rawCtx, remoteVideoEl, halfW, 0, halfW, height, false);
 
     // Subtle pink divider line
-    ctx.save();
-    ctx.filter = "none";
-    ctx.strokeStyle = "rgba(232, 77, 145, 0.85)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(halfW, 0);
-    ctx.lineTo(halfW, height);
-    ctx.stroke();
-    ctx.restore();
+    rawCtx.save();
+    rawCtx.strokeStyle = "rgba(232, 77, 145, 0.85)";
+    rawCtx.lineWidth = 3;
+    rawCtx.beginPath();
+    rawCtx.moveTo(halfW, 0);
+    rawCtx.lineTo(halfW, height);
+    rawCtx.stroke();
+    rawCtx.restore();
   } else {
     // Standard Single Camera Stream
-    ctx.save();
+    rawCtx.save();
     if (mirror) {
-      ctx.translate(width, 0);
-      ctx.scale(-1, 1);
+      rawCtx.translate(width, 0);
+      rawCtx.scale(-1, 1);
     }
-    ctx.drawImage(videoEl, 0, 0, width, height);
-    ctx.restore();
+    rawCtx.drawImage(videoEl, 0, 0, width, height);
+    rawCtx.restore();
+  }
+
+  // STEP 2: Only apply CSS filters on the already-converted sRGB canvas when actually non-neutral
+  const b = filters?.brightness ?? 100;
+  const c = filters?.contrast ?? 100;
+  const extra = filters?.cssFilter?.trim() || "";
+  const needsFilter = b !== 100 || c !== 100 || extra.length > 0;
+
+  let finalCanvas = rawCanvas;
+  if (needsFilter) {
+    const filteredCanvas = document.createElement("canvas");
+    filteredCanvas.width = width;
+    filteredCanvas.height = height;
+    const fCtx = filteredCanvas.getContext("2d");
+    if (fCtx) {
+      const parts: string[] = [];
+      if (b !== 100) parts.push(`brightness(${b}%)`);
+      if (c !== 100) parts.push(`contrast(${c}%)`);
+      if (extra) parts.push(extra);
+      fCtx.filter = parts.join(" ");
+      fCtx.drawImage(rawCanvas, 0, 0, width, height);
+      fCtx.filter = "none";
+      finalCanvas = filteredCanvas;
+    }
   }
 
   if (arCanvasEl) {
-    ctx.filter = "none";
-    ctx.drawImage(arCanvasEl, 0, 0, width, height);
+    const outCtx = finalCanvas.getContext("2d");
+    if (outCtx) {
+      outCtx.filter = "none";
+      outCtx.drawImage(arCanvasEl, 0, 0, width, height);
+    }
   }
 
-  // Compress snapshot as JPEG 85% to reduce RAM usage on mobile devices
-  return canvas.toDataURL("image/jpeg", 0.85);
+  // Compress snapshot as JPEG 88% to preserve clean skin tones while keeping RAM low on mobile
+  return finalCanvas.toDataURL("image/jpeg", 0.88);
 };
 
 /**
